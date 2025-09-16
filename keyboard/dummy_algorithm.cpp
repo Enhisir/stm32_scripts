@@ -12,6 +12,7 @@
 #include <vector>
 
 #define SEQUENCE_LENGTH 4
+#define KEBOARD_SIZE 4
 #define BUTTON_PRESSED_THREADSLEEP 125
 #define BUTTON_CHECK_TIMESKIP 10
 #define BUTTONS_INACTIVE_TRIGGER 5
@@ -19,11 +20,11 @@
 #define TIMESTAMP_NONE -1
 
 enum class ButtonPressed {
-  NoButtonPressed = 0,
-  First = 1,
-  Second = 2,
-  Third = 3,
-  Fourth = 4
+  NoButtonPressed = -1,
+  First = 0,
+  Second = 1,
+  Third = 2,
+  Fourth = 3
 };
 
 DigitalIn firstButton(A4);
@@ -44,10 +45,10 @@ uint64_t buttonLastClicked;
 // (на самом деле я уверен, что он не нужен)
 bool lockIsOpen;
 
-void printVector(const vector<ButtonPressed> &buttons) {
+void printButtons(const vector<ButtonPressed> &buttons) {
   printf("[");
   for (size_t i = 0; i < buttons.size(); i++) {
-    printf("%d", buttons[i]);
+    printf("%d", static_cast<int>(buttons[i]) + 1);
     if (i < buttons.size() - 1) {
       printf(", ");
     }
@@ -73,49 +74,34 @@ void setupLock(const ButtonPressed seq[], size_t length) {
   rightButtonsSequence.insert(rightButtonsSequence.end(), seq, seq + length);
 }
 
-// Проверяет, нажата ли какая-то из клавиш, и возвращает ее.
-ButtonPressed isButtonPressed() {
-  if (firstButton == 0) {
-    buttonLastClicked = get_ms_count();
-    thread_sleep_for(BUTTON_PRESSED_THREADSLEEP);
-    while (true) {
-      if (firstButton == 1) {
-        break;
-      }
-      thread_sleep_for(BUTTON_CHECK_TIMESKIP);
+std::vector<bool> keyboardState(4);
+
+bool checkButtonPressedNow(int button_index) {
+    switch (button_index) {
+        case 0: return firstButton == 0;
+        case 1: return secondButton == 0;
+        case 2: return thirdButton == 0;
+        case 3: return fourthButton == 0;
+        default: return false;
     }
-    return ButtonPressed::First;
-  } else if (secondButton == 0) {
-    buttonLastClicked = get_ms_count();
-    thread_sleep_for(BUTTON_PRESSED_THREADSLEEP);
-    while (true) {
-      if (secondButton == 1) {
-        break;
-      }
-      thread_sleep_for(BUTTON_CHECK_TIMESKIP);
+}
+
+ButtonPressed getButtonPressed() {
+    for (int button_index = 0; button_index < KEBOARD_SIZE; button_index++) {
+        bool isPressedNow = checkButtonPressedNow(button_index);
+        if (!isPressedNow) {
+            keyboardState[button_index] = false;
+            continue;
+        }
+        if (isPressedNow && keyboardState[button_index] == false) {
+            led = 1;
+            thread_sleep_for(BUTTON_PRESSED_THREADSLEEP);
+            buttonLastClicked = get_ms_count();
+            keyboardState[button_index] = true;
+            led = 0;
+            return static_cast<ButtonPressed>(button_index);
+        }
     }
-    return ButtonPressed::Second;
-  } else if (thirdButton == 0) {
-    buttonLastClicked = get_ms_count();
-    thread_sleep_for(BUTTON_PRESSED_THREADSLEEP);
-    while (true) {
-      if (thirdButton == 1) {
-        break;
-      }
-      thread_sleep_for(BUTTON_CHECK_TIMESKIP);
-    }
-    return ButtonPressed::Third;
-  } else if (fourthButton == 0) {
-    buttonLastClicked = get_ms_count();
-    thread_sleep_for(BUTTON_PRESSED_THREADSLEEP);
-    while (true) {
-      if (fourthButton == 1) {
-        break;
-      }
-      thread_sleep_for(BUTTON_CHECK_TIMESKIP);
-    }
-    return ButtonPressed::Fourth;
-  } else
     return ButtonPressed::NoButtonPressed;
 }
 
@@ -168,19 +154,27 @@ bool checkNoButtonPressedInMs(uint64_t ms) {
   return false;
 }
 
+void print_sequences() {
+    printf("%d buttons pressed now: ", currentButtonsPressed.size());
+    printButtons(currentButtonsPressed);
+    printf("right sequence: ");
+    printButtons(rightButtonsSequence);
+}
+
 void loop_handler() {
-  led = 0;
-  ButtonPressed currentButton = isButtonPressed();
+  ButtonPressed currentButton = getButtonPressed();
   if (checkNoButtonPressedInMs(BUTTONS_INACTIVE_TRIGGER * 1000)) {
     printf("No button pressed in %d seconds, memory reset...\n",
            BUTTONS_INACTIVE_TRIGGER);
     tryOpenLockFailure();
-  } else if (currentButton != ButtonPressed::NoButtonPressed) {
+    return;
+  } 
+  
+  
+  if (currentButton != ButtonPressed::NoButtonPressed) {
     currentButtonsPressed.push_back(currentButton);
-    printf("%d buttons pressed now:\n", currentButtonsPressed.size());
-    printVector(currentButtonsPressed);
-    printf("right sequence:\n");
-    printVector(rightButtonsSequence);
+    printf("Button %" PRId32 " pressed\n", static_cast<int>(currentButton) + 1);
+    print_sequences();
     if (currentButtonsPressed.size() >= SEQUENCE_LENGTH) {
       printf("comparing sequences...\n");
       if (std::equal(rightButtonsSequence.begin(), rightButtonsSequence.end(),
@@ -189,9 +183,6 @@ void loop_handler() {
       } else {
         tryOpenLockFailure();
       }
-    } else {
-      led = 1;
-      printf("Button %" PRId32 " pressed\n", static_cast<int>(currentButton));
     }
   }
 }
