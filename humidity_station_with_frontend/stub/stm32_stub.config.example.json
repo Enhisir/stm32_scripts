@@ -1,0 +1,30 @@
+{
+  "mqtt": {
+    "broker": "127.0.0.1",
+    "port": 1883,
+    "client_id": "stand4-stub",
+    "topic_soil_humidity": "/class/stand4/telemetry/humidity",
+    "topic_temperature": "/class/stand4/telemetry/temperature",
+    "topic_light": "/class/stand4/telemetry/light",
+    "topic_water": "/class/stand4/telemetry/water",
+    "topic_pump_cmd": "/class/stand4/pump/cmd",
+    "topic_pump_state": "/class/stand4/pump/state",
+    "topic_lamp_cmd": "/class/stand4/lamp/cmd",
+    "topic_lamp_state": "/class/stand4/lamp/state",
+    "topic_system_status": "/class/stand4/system/status",
+    "topic_system_log": "/class/stand4/system/log"
+  },
+  "device": {
+    "publish_interval_sec": 2.0,
+    "pump_work_time_sec": 3.0,
+    "humidity_evaporation_per_tick": 0.8,
+    "humidity_pump_boost_per_tick": 7.0,
+    "temperature_base": 24.0,
+    "temperature_noise": 0.4,
+    "humidity_start": 56.0,
+    "light_start": 0.40,
+    "water_present": true,
+    "pump_on": false,
+    "lamp_on": false
+  }
+}

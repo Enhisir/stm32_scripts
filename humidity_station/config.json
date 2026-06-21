@@ -1,0 +1,12 @@
+{
+  "mqtt": {
+    "broker": "10.113.208.105",
+    "port": 1883,
+    "topic_humidity": "/class/stand4/humidity",
+    "topic_pump": "/class/stand4/pump"
+  },
+  "logic": {
+    "critical_humidity": 50.0,
+    "check_interval": 1
+  }
+}

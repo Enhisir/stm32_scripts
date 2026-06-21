@@ -1,0 +1,39 @@
+{
+  "mqtt": {
+    "broker": "127.0.0.1",
+    "port": 1883,
+    "client_id": "stand4-backend",
+
+    "topic_soil_humidity": "/class/stand4/telemetry/humidity",
+    "topic_temperature": "/class/stand4/telemetry/temperature",
+    "topic_light": "/class/stand4/telemetry/light",
+    "topic_water": "/class/stand4/telemetry/water",
+
+    "topic_pump_cmd": "/class/stand4/pump/cmd",
+    "topic_pump_state": "/class/stand4/pump/state",
+
+    "topic_lamp_cmd": "/class/stand4/lamp/cmd",
+    "topic_lamp_state": "/class/stand4/lamp/state",
+
+    "topic_system_status": "/class/stand4/system/status",
+    "topic_system_log": "/class/stand4/system/log"
+  },
+  "logic": {
+    "soil_dry_threshold": 50.0,
+    "light_dark_threshold": 0.35,
+    "light_bright_threshold": 0.45
+  },
+  "storage": {
+    "max_telemetry_points": 5000,
+    "max_log_entries": 2000
+  },
+  "http": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "cors_origins": ["*"]
+  },
+  "logging": {
+    "csv_enabled": true,
+    "csv_path": "logs/system_logs.csv"
+  }
+}
